@@ -25,7 +25,7 @@ function createBoard({white, black}: {white: Cell[], black: Cell[]}) {
 		board[y][x] = 1;
 	}
 	for (const {x, y} of black) {
-		board[y][x] = -1;
+		board[y][x] = 2;
 	}
 	
 	return board;

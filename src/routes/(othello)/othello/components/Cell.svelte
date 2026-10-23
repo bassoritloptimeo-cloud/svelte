@@ -14,7 +14,7 @@
 
 <button {onclick}>
 	{#if value}
-		<div class="pawn" class:white={value === 1} class:black={value === -1}></div>
+		<div class="pawn" class:white={value === 1} class:black={value === 2}></div>
 	{/if}
 </button>
 
