@@ -1,4 +1,4 @@
-import {writable} from "@amadeus-it-group/tansu";
+import {computed, writable} from "@amadeus-it-group/tansu";
 
 interface Cell {
 	x: number;
@@ -76,6 +76,15 @@ export function toAscii(displayBoard: DisplayBoard): string {
 	return str;
 }
 
+export function countBits(n: bigint) {  
+    let count = 0;  
+    while (n !== 0n) {  
+        n &= n - 1n; // Supprime le bit '1' le plus à droite  
+        count++;  
+    }  
+    return count;  
+}
+
 function createBoard({white, black}: {white: Cell[]; black: Cell[]}) {
 	const board: DisplayBoard = [
 		[0, 0, 0, 0, 0, 0, 0, 0],
@@ -102,22 +111,16 @@ function createBoard({white, black}: {white: Cell[]; black: Cell[]}) {
 // writable
 // ------------------------------------------
 
-export const board$ = writable(
-	createBoard({
-		white: [
-			{x: 3, y: 3},
-			{x: 4, y: 4},
-		],
-		black: [
-			{x: 3, y: 4},
-			{x: 4, y: 3},
-		],
-	}),
-);
+export const board$ = writable(<Board>{
+	white: 0x0000001008000000n,
+	black: 0x0000000810000000n,
+});
+
 
 // ------------------------------------------
 // computed
 // ------------------------------------------
+export const displayBoard$ = computed(() => fromBitBoard(board$()));
 
 // ------------------------------------------
 // API

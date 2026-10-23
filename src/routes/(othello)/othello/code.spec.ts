@@ -1,5 +1,5 @@
 import {describe, expect, test} from "vitest";
-import {board$, fromBitBoard, toAscii, toBitBoard} from "./code.ts";
+import {displayBoard$, countBits, fromBitBoard, toAscii, toBitBoard} from "./code.ts";
 
 function initialBoard() {
 	return [
@@ -14,9 +14,9 @@ function initialBoard() {
 	];
 }
 
-describe("Board @othello", () => {
+describe("Display board @othello", () => {
 	test("initial board", () => {
-		expect(board$()).toStrictEqual(initialBoard());
+		expect(displayBoard$()).toStrictEqual(initialBoard());
 	});
 });
 
@@ -66,5 +66,9 @@ describe("BitBoard @othello", () => {
 			white: 0x0000001008000000n,
 			black: 0x0000000810000000n,
 		});
+	});
+
+	test("countBits", () => {
+		expect(countBits(0x0000001008000000n)).toBe(2);
 	});
 });

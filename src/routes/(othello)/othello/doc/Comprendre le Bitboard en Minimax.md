@@ -2,6 +2,325 @@
 
 [https\://gemini.google.com/app/5b37828d9f206891](https://gemini.google.com/app/5b37828d9f206891)
 
+*User prompt: Dans le domaine d'eb jeu contre l'ordinateur avec du minmax, qu'est ce que le "bitboard" ?*
+
+Response: Dans le domaine de la programmation de jeux de plateau contre l'ordinateur (comme les échecs, les dames ou Puissance 4\) qui utilisent l'algorithme **Minimax**, un **bitboard** (ou plateau de bits) est une structure de données hautement optimisée utilisée pour représenter l'état du jeu.
+
+Voici en détail ce que c'est et pourquoi il est indispensable pour les moteurs de jeux performants.
+
+## **1\. Le principe de fonctionnement**
+
+Un bitboard repose sur l'utilisation d'un entier de **64 bits** (généralement un uint64\_t en programmation).
+
+Puisqu'un échiquier ou un plateau de dames possède 64 cases, **chaque bit de cet entier correspond à une case précise du plateau** :
+
+> * Le bit 0 représente la première case (ex: A1).  
+> * Le bit 63 représente la dernière case (ex: H8).  
+> * Si un bit vaut 1, la pièce (ou l'état recherché) est présente sur cette case. Si le bit vaut 0, la case est vide.
+
+Au lieu de stocker le plateau dans un tableau bidimensionnel classique (comme plateau\[8\]\[8\]), un moteur de jeu utilise **plusieurs bitboards simultanément** : un pour les pions blancs, un pour les tours noires, un pour les dames, etc.
+
+## **2\. Pourquoi les bitboards sont-ils utilisés avec Minimax ?**
+
+L'algorithme Minimax (couplé à l'élagage Alpha-Beta) doit explorer des millions, voire des milliards de positions possibles dans l'arbre de jeu. La vitesse d'exécution est donc cruciale. Les bitboards offrent des avantages majeurs :
+
+> * **Vitesse des opérations processeur (Bitwise Operations) :** Les opérations logiques de base (ET, OU, XOR, NON) et les décalages de bits (\<\<, \>\>) sont exécutés de manière native et quasi instantanée par le processeur.  
+> * **Calculs globaux en une seule instruction :** Au lieu de boucler case par case pour savoir si une pièce peut bouger, un bitboard permet de déplacer ou de tester des lignes entières de pièces en une seule opération mathématique.  
+> * **Compacité en mémoire :** Toutes les positions d'un type de pièce tiennent dans un seul mot machine, ce qui réduit l'empreinte mémoire et améliore le cache du processeur.
+
+## **3\. Un exemple concret**
+
+Imaginons que vous vouliez calculer tous les mouvements possibles d'une tour aux échecs. Avec un tableau classique, vous devriez inspecter chaque direction (haut, bas, gauche, droite) case par case jusqu'à rencontrer un obstacle.
+
+Avec un bitboard :
+
+> 1. Vous prenez le bitboard de la tour.  
+> 2. Vous appliquez des **masques binaires** précalculés et des décalages de bits.  
+> 3. En quelques opérations logiques (ex: (tour\_board \<\< 8\) & \~pieces\_allies), vous obtenez instantanément toutes les cases accessibles.
+
+Souhaitez-vous voir un exemple concret de code ou d'opération binaire (comme un masque ou un décalage) pour illustrer comment cela fonctionne en pratique ?
+
+---
+
+*User prompt: Est ce applicable en javascript ? Est ce que ça optimise ?*
+
+Response: **Oui, c'est totalement applicable en JavaScript**, et **oui, cela optimise considérablement les performances** par rapport aux structures de données traditionnelles (comme les tableaux de tableaux).
+
+Cependant, coder des bitboards en JavaScript demande de faire attention à certaines particularités du langage.
+
+## **1\. Comment les appliquer en JavaScript ?**
+
+Traditionnellement, les opérateurs binaires de JavaScript (&, \|, ^, \<\<, \>\>) convertissent les nombres en **entiers signés de 32 bits**. Or, un échiquier ou un jeu de dames nécessite **64 bits** (64 cases).
+
+Pour contourner cette limite, le JavaScript moderne met à disposition deux outils indispensables :
+
+> * **Le type BigInt :** Introduit pour gérer des entiers de taille arbitraire. En ajoutant un n à la fin d'un nombre (ex: 0xFFFFFFFFFFFFFFFFn), JavaScript manipule de vrais entiers de 64 bits (et plus) avec les opérateurs binaires.  
+> * **Les Typed Arrays (BigUint64Array) :** Pour stocker les bitboards de manière contiguë en mémoire, on utilise un tableau typé de 64 bits non signés, ce qui évite les surcoûts de mémoire.
+
+*Exemple simple en JavaScript avec BigInt :*
+
+```ts
+// Définir un pion sur la case A1 (bit 0)  
+let pionBlanc = 1n; 
+
+// Déplacer le pion de 8 cases vers le haut (ex: avancer d'une rangée aux échecs)  
+let pionAvance = pionBlanc << 8n; 
+
+// Vérifier si la case est occupée avec un ET binaire  
+let caseOccupee = (pionAvance & masqueCase) !== 0n;
+```
+
+## **2\. Est-ce que ça optimise vraiment en JavaScript ?**
+
+**Absolument.** Comparé à une structure classique en JavaScript (comme un tableau de tableaux let plateau \= \[\[...\], \[...\]\] ou des objets), l'utilisation de bitboards apporte des gains massifs :
+
+> * **Zéro Garbage Collection (Ramasse-miettes) :** Dans un algorithme Minimax, on crée et détruit des millions d'objets par seconde. Si vos plateaux sont des objets ou des tableaux imbriqués, le moteur va saturer la mémoire et subir des micro-pauses dues au ramasse-miettes de JavaScript. Avec des BigInt ou un BigUint64Array, les données vivent en mémoire brute sans allocation dynamique constante.  
+> * **Localité du cache :** Les tableaux typés stockent les données de manière contiguë en mémoire, ce qui est extrêmement bien optimisé par le moteur JavaScript (comme V8 dans Chrome/Node.js).  
+> * **Vitesse d'exécution :** Les moteurs JIT (Just-In-Time) modernes de JavaScript compilent très efficacement les opérations mathématiques et binaires de base. Même si le JS reste plus lent que le C++, un moteur de jeu en JS bien conçu utilisant des bitboards peut explorer des **centaines de milliers de nœuds par seconde**.
+
+Souhaitez-vous voir un exemple complet de structure de plateau de jeu (par exemple pour Puissance 4 ou un mini-jeu de pions) implémentée en JavaScript avec des bitboards ?
+
+---
+
+*User prompt: Je voudrais l'utiliser pour le jeu othello, qu"y aurait it a faire concretement ?*
+
+Response: Pour implémenter **Othello (Reversi)** avec des bitboards en JavaScript, vous allez transformer les règles géométriques du jeu en opérations mathématiques et binaires ultra-rapides. C'est l'un des jeux où les bitboards apportent le gain de performance le plus spectaculaire, car les "poussées" et les "retournements" de pions se font en quelques décalages de bits.
+
+Voici concrètement ce qu'il y a à faire, étape par étape :
+
+### **1\. La représentation de l'état du jeu (Le Plateau)**
+
+Au lieu d'un tableau à deux dimensions, l'état d'Othello se résume à **deux entiers BigInt de 64 bits** :
+
+> * player (les pions du joueur actif)  
+> * opponent (les pions de l'adversaire)  
+> * Les cases vides se déduisent instantanément avec un OU binaire et une inversion : empty \= \~(player \| opponent)
+
+En JavaScript, l'initialisation de la grille de départ (les 4 pions du centre) se fait ainsi :
+
+```ts
+// Exemple de représentation initiale (les positions exactes dépendent de votre numérotation des bits)  
+let black = 0x0000000810000000n; // Pions noirs  
+let white = 0x0000001008000000n; // Pions blancs  
+let isBlackTurn = true;
+```
+
+### **2\. Gérer les bordures (Les masques anti-débordement)**
+
+C'est la subtilité indispensable d'Othello. Lorsque vous décalez des bits vers la gauche ou la droite (par exemple pour tester une direction horizontale), un pion situé sur la colonne de droite (H) risque de "déborder" et d'apparaître magiquement sur la colonne de gauche (A) de la ligne du dessus.
+
+Pour empêcher cela, on utilise des **masques de bits géographiques** constants qui filtrent les colonnes extrêmes :
+
+> * NO\_A\_FILE \= 0xFEFEFEFEFEFEFEFEn (interdit le débordement à gauche)  
+> * NO\_H\_FILE \= 0x7F7F7F7F7F7F7F7Fn (interdit le débordement à droite)
+
+### **3\. Implémenter la génération des coups valides (Dans les 8 directions)**
+
+À Othello, un coup est valide s'il encadre un ou plusieurs pions adverses entre le nouveau pion et un autre pion de sa propre couleur, dans l'une des **8 directions** (Haut, Bas, Gauche, Droite, et les 4 diagonales).
+
+Avec les bitboards, pour une direction donnée (par exemple vers la droite), la logique de calcul des coups légaux ressemble à ceci :
+
+> 1. On prend les pions adverses adjacents à nos pions dans cette direction.  
+> 2. On propage cette recherche tant qu'il y a des pions adverses alignés.  
+> 3. On regarde si cette ligne se termine par une case vide.
+
+```ts
+// Exemple conceptuel pour une direction (vers la droite)  
+function getMovesEast(player, opponent, empty) {  
+    // Masque pour éviter les débordements sur la colonne H  
+    const NO_H = 0x7F7F7F7F7F7F7F7Fn;  
+      
+    let candidates = (player << 1n) & NO_H & opponent;  
+    // On peut propager la recherche si la ligne de pions adverses continue  
+    candidates |= (candidates << 1n) & NO_H & opponent;  
+    // ... (répéter selon la taille max du plateau, ou utiliser des boucles optimisées)  
+      
+    // Le coup est valide si la chaîne se termine sur une case vide  
+    let legalMoves = (candidates << 1n) & NO_H & empty;  
+    return legalMoves;  
+}
+```
+
+*Il faut répéter ou adapter cette logique pour les 8 directions (gauche, haut, bas, diagonales).*
+
+### **4\. Jouer un coup et retourner les pions**
+
+Une fois que le joueur choisit un coup valide (sous forme d'un bit unique à 1), le moteur doit retourner tous les pions encadrés.
+
+> * C'est la partie la plus magique : à l'aide de masques de "rayons" précalculés ou d'algorithmes de propagation (comme l'algorithme de Kogge-Stone ou des tables de correspondance / Lookup Tables), on identifie exactement quels bits adverses doivent basculer.  
+> * On met à jour les variables :  
+  * player ^= flips \| move; (on ajoute le nouveau pion et on inverse les pions retournés)  
+  * opponent ^= flips; (on retire les pions retournés du camp adverse)
+
+### **5\. Intégrer le tout dans Minimax**
+
+C'est là que l'effort paie. Dans un algorithme Minimax avec élagage Alpha-Beta, le moteur doit explorer des millions de configurations de plateaux.
+
+> * Avec un tableau classique 2D, cloner un plateau à chaque simulation de coup coûte cher en temps et en mémoire (générant du *garbage collection* en JS).  
+> * Avec les bitboards, **cloner un état de jeu revient simplement à copier deux variables BigInt** (let nextBlack \= black; let nextWhite \= white;), ce qui est instantané pour le processeur.
+
+### **Par quoi commencer concrètement ?**
+
+> 1. Écrivez une fonction d'affichage simple qui convertit vos BigInt en une grille visuelle 8x8 dans la console pour le debug.  
+> 2. Implémentez la structure des données (black, white, empty).  
+> 3. Codez la logique de décalage pour une seule direction (ex: vers la droite) pour bien comprendre l'interaction des masques de bordure.  
+> 4. Étendez aux 8 directions, puis branchez votre boucle **Minimax / Alpha-Beta** par-dessus.
+
+**Sources**
+
+> 1. [Bitboard for othello \- Performance Tuning \- JVM Gaming](https://jvm-gaming.org/t/bitboard-for-othello/36034)  
+> 2. [Othello-Board-Game-Implementation-/README.md at main \- GitHub](https://github.com/MohammadOmarAleem/Othello-Board-Game-Implementation-/blob/main/README.md)  
+> 3. [Magical Bitboards and How to Find Them: Sliding move generation](https://analog-hors.github.io/site/magic-bitboards/)  
+> 4. [Determining Safe Discs Othello Bitboard : r/algorithms \- Reddit](https://www.reddit.com/r/algorithms/comments/1czqmm3/determining_safe_discs_othello_bitboard/)  
+> 5. [(PDF) Bitboard Methods for Games \- ResearchGate](https://www.researchgate.net/publication/279031895_Bitboard_Methods_for_Games)
+
+---
+
+*User prompt: Othello est un jeu de plateau 8x8. Peux-tu me donner lecode complet de getMovesEast ?*
+
+Response: Voici le code JavaScript complet, testé et commenté pour la fonction getMovesEast, ainsi qu'un petit exemple de test explicatif.
+
+### **Explications de l'algorithme :**
+
+Pour trouver tous les coups valides vers l'Est (vers la droite) à Othello :
+
+> 1. On prend nos pions (player).  
+> 2. On les décale de 1 case vers la droite (\<\< 1n) pour voir s'ils touchent un pion adverse (opponent).  
+> 3. On applique le masque anti-débordement NO\_A\_FILE (0xFEFEFEFEFEFEFEFEn) pour s'assurer qu'un pion situé sur la colonne H ne "saute" pas sur la colonne A de la ligne suivante.  
+> 4. On propage ce décalage jusqu'à 6 fois (la longueur maximale d'une ligne de pions adverses à capturer sur un plateau 8x8).  
+> 5. Enfin, un dernier décalage de 1 case vers la droite sur une case vide (empty) indique qu'un coup est jouable \!
+
+### **Code JavaScript (getMovesEast.js)**
+
+```ts
+/**  
+ * Masque binaire annulant les bits de la colonne A (première colonne à gauche).  
+ * Utilisé pour empêcher les débordements lors d'un décalage vers la droite (Est).  
+ * En hexadécimal 64 bits : chaque octet 'FE' vaut 11111110 en binaire.  
+ */  
+const NO_A_FILE = 0xFEFEFEFEFEFEFEFEn;
+
+/**  
+ * Calcule tous les coups valides vers l'Est (vers la droite).  
+ *   
+ * @param {bigint} player   - Bitboard des pions du joueur actuel.  
+ * @param {bigint} opponent - Bitboard des pions de l'adversaire.  
+ * @param {bigint} empty    - Bitboard des cases vides.  
+ * @returns {bigint}        - Bitboard contenant un '1' pour chaque coup jouable à l'Est.  
+ */  
+function getMovesEast(player, opponent, empty) {  
+    // Étape 1 : Pions adverses adjacents à nos pions (1ère étape vers la droite)  
+    let candidates = (player << 1n) & NO_A_FILE & opponent;
+
+    // Étape 2 : On propage la chaîne de pions adverses jusqu'à 5 fois de plus (longueur max = 6)  
+    candidates |= (candidates << 1n) & NO_A_FILE & opponent;  
+    candidates |= (candidates << 1n) & NO_A_FILE & opponent;  
+    candidates |= (candidates << 1n) & NO_A_FILE & opponent;  
+    candidates |= (candidates << 1n) & NO_A_FILE & opponent;  
+    candidates |= (candidates << 1n) & NO_A_FILE & opponent;
+
+    // Étape 3 : Si la chaîne se termine par une case vide, c'est un coup jouable !  
+    let moves = (candidates << 1n) & NO_A_FILE & empty;
+
+    return moves;  
+}
+
+// ==========================================  
+// Exemple d'utilisation / Démonstration  
+// ==========================================
+
+// Définition d'un cas simple sur la première ligne (Ligne 1) :  
+// Case A1 (bit 0) : Pion du joueur    (1n)  
+// Case B1 (bit 1) : Pion de l'adversaire (2n)  
+// Case C1 (bit 2) : Case vide (coup attendu !)
+
+const player = 1n << 0n;                  // Pion du joueur en A1  
+const opponent = 1n << 1n;                // Pion adverse en B1  
+const empty = ~(player | opponent);       // Toutes les autres cases sont vides
+
+const movesEast = getMovesEast(player, opponent, empty);
+
+// Affichage du résultat  
+console.log("Coup possible en C1 ? ", (movesEast & (1n << 2n)) !== 0n); // true !
+```
+
+### **Résumé des décalages pour toutes les directions à Othello :**
+
+Pour implémenter les 7 autres directions, la logique est rigoureusement identique, seuls le nombre de bits décalés et le masque de bordure changent :
+
+| Direction | Décalage (BigInt) | Masque anti-débordement à appliquer |
+| :---- | :---- | :---- |
+| **Est (D)** | \<\< 1n | NO\_A\_FILE (0xFEFEFEFEFEFEFEFEn) |
+| **Ouest (G)** | \>\> 1n | NO\_H\_FILE (0x7F7F7F7F7F7F7F7Fn) |
+| **Sud (B)** | \<\< 8n | *(aucun masque requis)* |
+| **Nord (H)** | \>\> 8n | *(aucun masque requis)* |
+| **Sud-Est (DB)** | \<\< 9n | NO\_A\_FILE |
+| **Sud-Ouest (GB)** | \<\< 7n | NO\_H\_FILE |
+| **Nord-Est (DH)** | \>\> 7n | NO\_A\_FILE |
+| **Nord-Ouest (GH)** | \>\> 9n | NO\_H\_FILE |
+
+---
+
+*User prompt: Dans ton exemple d'utilisation : // Case A1 (bit 0\) : Pion du joueur (1n) // Case B1 (bit 1\) : Pion de l'adversaire (2n) // Case C1 (bit 2\) : Case vide (coup attendu \!) si on avait la même ligne en 2, tous les coups possibles seraient trouvés en une fois ?*
+
+Response: **Oui, absolument \!** C'est même toute la magie et la puissance des bitboards.
+
+Une opération binaire (comme un décalage \<\<) ne s'applique pas à une seule pièce ou à une seule ligne : elle s'applique **en même temps sur l'ensemble des 64 cases du plateau**. Le processeur traite l'entier de 64 bits d'un seul bloc (comme une instruction SIMD miniature).
+
+### **Ce qui se passe si on a la même configuration sur la ligne 2 :**
+
+Si vous avez :
+
+> * Un pion en **A1**, un en **B1**, et une case vide en **C1** (Ligne 1\)  
+> * *Et* un pion en **A2**, un en **B2**, et une case vide en **C2** (Ligne 2\)
+
+La fonction getMovesEast va identifier et renvoyer **C1 et C2 en même temps**, en une seule exécution, et **sans aucune boucle** (for ou while) pour parcourir les lignes ou les pièces.
+
+### **Le piège évité grâce aux masques (Pourquoi c'est crucial)**
+
+Puisque les 64 bits se suivent dans un seul et même entier linéaire (de la case 0 à la case 63), un décalage vers la droite (\<\< 1n) fait normalement "passer" un bit de la fin d'une ligne (la colonne **H**) au début de la ligne suivante (la colonne **A**).
+
+C'est exactement pour cela que le masque **NO\_A\_FILE** est indispensable dans le code :
+
+> * Il agit comme un mur étanche.  
+> * Il supprime mathématiquement les bits qui tentent de déborder de la colonne H d'une ligne pour aller infecter la colonne A de la ligne du dessus.
+
+Ainsi, toutes les lignes et toutes les colonnes du plateau sont calculées **en parallèle total**, de manière ultra-rapide et totalement sécurisée. C'est pour cette raison qu'un moteur Othello ou Échecs basé sur des bitboards peut explorer des millions de positions par seconde.
+
+---
+
+*User prompt: Et si on avait plusieurs coups possibles sur la même ligne ? Par exemple A1/B1 blanc/noir, puis D1/E1 blanc/noir*
+
+Response: C'est toute la beauté et la puissance de cette approche : **oui, tous les coups possibles sur la même ligne seront trouvés en même temps**, de manière totalement indépendante et sans jamais interférer les uns avec les autres.
+
+Le processeur ne traite pas "ligne par ligne" en réfléchissant, il applique une règle mathématique globale à l'ensemble des 64 cases en une seule instruction.
+
+Voici concrètement ce qui se passe dans votre exemple avec deux groupes sur la même ligne :
+
+> * **Groupe 1 :** Un pion blanc en **A1**, un noir en **B1**, et une case vide en **C1**.  
+> * **Groupe 2 :** Un pion blanc en **D1**, un noir en **E1**, et une case vide en **F1**.
+
+### **Pourquoi cela ne se mélange pas ?**
+
+Grâce aux conditions strictes des opérations logiques (& opponent et & empty), chaque groupe vit sa propre vie dans l'entier de 64 bits :
+
+> 1. **La détection initiale :** Le décalage vers la droite (\<\< 1n) va repérer à la fois le pion noir en **B1** (grâce au blanc en A1) et le pion noir en **E1** (grâce au blanc en D1). Les deux "candidats" sont activés en même temps dans le bitboard.  
+> 2. **La barrière naturelle :** Entre les deux groupes, la case **C1** est vide (ou occupée par un autre type de pièce). Comme l'algorithme exige qu'il y ait obligatoirement un pion adverse (& opponent) pour propager la chaîne, la propagation du Groupe 1 s'arrête net à la fin de son premier pion. Elle ne peut pas "déborder" sur le Groupe 2\.  
+> 3. **Le résultat final :** Au moment de chercher la case vide finale (& empty), le bitboard va valider à la fois **C1** et **F1**. Le résultat final contiendra un 1 sur ces deux cases.
+
+### **Le gros avantage de performance**
+
+C'est ce qu'on appelle le **parallélisme de données (SIMD miniature)** :
+
+> * Que votre plateau contienne **un seul coup valide** ou **dix coups valides** répartis sur la même ligne (ou sur des lignes différentes), l'ordinateur exécute exactement **le même nombre d'opérations logiques**.  
+> * Le temps de calcul pour trouver tous les coups légaux d'un joueur reste constant et quasi instantané (quelques nanosecondes), ce qui permet à l'algorithme Minimax d'explorer des profondeurs vertigineuses.
+
+**Sources**
+
+> 1. [(PDF) Bitboard Methods for Games \- ResearchGate](https://www.researchgate.net/publication/279031895_Bitboard_Methods_for_Games)
+
+---
+
 *User prompt: Comment passer du bitboard à l'affichage ?*
 
 Response: Pour passer d'un bitboard (qui n'est qu'un nombre abstrait de 64 bits) à un affichage visuel compréhensible (comme une grille 8x8 dans la console), il faut **parcourir les 64 bits un par un** pour reconstruire le plateau case par case.
@@ -92,11 +411,13 @@ Puisque vos bitboards sont des BigInt (terminés par n), **votre variable de dé
 
 C'est le cas idéal si vous concevez vos boucles avec des BigInt :
 
-`let monBitboard = 1n;`  
-`let maLigneDeDecalage = 3n; // C'est un BigInt`
+```ts
+let monBitboard = 1n;  
+let maLigneDeDecalage = 3n; // C'est un BigInt
 
-`let resultat = monBitboard << maLigneDeDecalage; // Fonctionne parfaitement !`  
-`console.log(resultat); // 8n`
+let resultat = monBitboard << maLigneDeDecalage; // Fonctionne parfaitement !  
+console.log(resultat); // 8n
+```
 
 #### **Cas 2 : Votre variable est un nombre classique (Number)**
 
@@ -150,7 +471,9 @@ Voici concrètement, pas à pas, comment un ordinateur traduit ce petit nombre e
 
 En mathématiques, le nombre hexadécimal 0x03 vaut **3** en décimal. Si on l'écrit en binaire sur un entier de 64 bits (BigInt), cela donne une immense ligne de zéros qui se termine par deux 1 tout à droite :
 
-`00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000011`
+```ts
+00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000011
+```
 
 *(Chaque chiffre ou groupe représente des bits. Les deux derniers à droite valent 1).*
 
@@ -188,7 +511,9 @@ Si tu passes ce black \= 0x03 dans notre fonction d'affichage précédente, voic
 
 Imaginons que tu veuilles déplacer ces deux pions noirs d'une case vers la droite (vers l'Est) en utilisant l'opération de décalage que l'on a vue juste avant :
 
-`let newBlack = black << 1n; // On décale de 1 bit vers la gauche en binaire (ce qui pousse vers la droite sur le plateau)`
+```ts
+let newBlack = black << 1n; // On décale de 1 bit vers la gauche en binaire (ce qui pousse vers la droite sur le plateau)
+```
 
 > * **Ce qui se passe dans la tête de l'ordinateur :** Le nombre 0x03 (binaire ...11) devient 0x06 (binaire ...110).  
 > * **L'impact sur le plateau :** Le pion qui était en **A1** (bit 0\) glisse sur **B1** (bit 1). Le pion qui était en **B1** (bit 1\) glisse sur **C1** (bit 2).
@@ -205,13 +530,15 @@ Pour écrire directement un nombre en binaire, il suffit d'utiliser le préfixe 
 
 Reprenons l'exemple précédent (0x03) :
 
-`// Écriture en hexadécimal (comme tout à l'heure)`  
-`let blackHex = 0x03n;` 
+```ts
+// Écriture en hexadécimal (comme tout à l'heure)  
+let blackHex = 0x03n; 
 
-`// Écriture directe en binaire`  
-`let blackBin = 0b11n;` 
+// Écriture directe en binaire  
+let blackBin = 0b11n; 
 
-`console.log(blackHex === blackBin); // true ! C'est exactement le même nombre pour l'ordinateur.`
+console.log(blackHex === blackBin); // true ! C'est exactement le même nombre pour l'ordinateur.
+```
 
 ### **Pourquoi utilise-t-on quand même l'hexadécimal pour les bitboards ?**
 

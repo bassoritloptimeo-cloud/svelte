@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { board$ } from "../code";
+	import { displayBoard$ } from "../code";
 	import Cell from "./Cell.svelte";
 	import HeaderCell from "./HeaderCell.svelte";
 </script>
@@ -9,7 +9,7 @@
 		<HeaderCell index={i} letter />
 	{/each}
 	<HeaderCell index={0} letter />
-	{#each $board$ as line, y (y)}
+	{#each $displayBoard$ as line, y (y)}
 		<HeaderCell index={y + 1} />
 		{#each line as value, x (x)}
 			<Cell {x} {y} {value} />
