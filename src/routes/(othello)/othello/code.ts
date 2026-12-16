@@ -8,6 +8,11 @@ interface Cell {
 export type Board = number[][];
 type Direction = [number, number];
 type Move = [number, number];
+export type MoveMemory = {
+	trait: number
+	x: number
+	y: number
+};
 
 // ------------------------------------------
 // helpers
@@ -64,6 +69,7 @@ export const board$ = writable(
 );
 
 export const trait$ = writable(-1);
+export const moves$ = writable(<MoveMemory[]>[]);
 
 // ------------------------------------------
 // computed
@@ -82,6 +88,7 @@ export const trait$ = writable(-1);
 export const state$ = computed(() => {
 	const board = board$();
 	const trait = trait$();
+	const moves = moves$();
 	let nbWhite = 0;
 	let nbBlack = 0;
 	for (const line of board) {
@@ -95,7 +102,7 @@ export const state$ = computed(() => {
 			}
 		}
 	}
-	return {trait, nbWhite, nbBlack};
+	return {trait, nbWhite, nbBlack, moves};
 });
 
 export const playableCells$ = computed(() => {
@@ -190,9 +197,11 @@ export function playMove(board: Board, trait: number, move: Move) {
 // Actions
 // ------------------------------------------
 
+
 export function onCellClick(y: number, x: number) {
 	batch(() => {
 		board$.set(playMove(board$(), trait$(), [y, x]));
+		moves$.update(moves => [...moves, {trait: trait$(), x, y}]);
 		trait$.update((trait) => trait * -1);
 	});
 	if (!playableCells$().length) {

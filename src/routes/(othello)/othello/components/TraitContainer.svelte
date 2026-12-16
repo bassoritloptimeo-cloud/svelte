@@ -45,7 +45,7 @@
 	.trait-id {
 		color: var(--color-text-inert);
 		font-family: var(--font-family-trait);
-		font-size: 0.8rem;
+		font-size: 1rem;
 		font-weight: bold;
 		margin: 0;
 	}
