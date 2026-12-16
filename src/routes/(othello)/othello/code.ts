@@ -9,14 +9,15 @@ export type Board = number[][];
 type Direction = [number, number];
 type Move = [number, number];
 export type MoveMemory = {
-	trait: number
-	x: number
-	y: number
+	x: number | undefined
+	y: number | undefined
 };
 
 // ------------------------------------------
 // helpers
 // ------------------------------------------
+
+export const letters = ["A", "	B", "C", "D", "E", "F", "G", "H"];
 
 function createBoard({white, black}: {white: Cell[]; black: Cell[]}) {
 	const board: Board = [
@@ -39,6 +40,7 @@ function createBoard({white, black}: {white: Cell[]; black: Cell[]}) {
 
 	return board;
 }
+
 
 export const directions: Direction[] = [
 	[-1, -1],
@@ -85,10 +87,26 @@ export const moves$ = writable(<MoveMemory[]>[]);
  *
  * Computed from `board$` and `trait$` stores.
  */
+
+export const movesLetters$ = computed(() => {
+	const moves = moves$();
+	const movesDisplay = []
+	for (const move of moves) {
+		if (move.x !== undefined) {
+			movesDisplay.push(`${letters[move.x]}${move.y! + 1}`);
+		} else {
+			movesDisplay.push("X");
+		}
+	}
+	console.log("movesDisplay", movesDisplay, moves);
+	return movesDisplay;
+})
+
+
 export const state$ = computed(() => {
 	const board = board$();
 	const trait = trait$();
-	const moves = moves$();
+	const movesLetters = movesLetters$();
 	let nbWhite = 0;
 	let nbBlack = 0;
 	for (const line of board) {
@@ -102,7 +120,7 @@ export const state$ = computed(() => {
 			}
 		}
 	}
-	return {trait, nbWhite, nbBlack, moves};
+	return {trait, nbWhite, nbBlack, movesLetters};
 });
 
 export const playableCells$ = computed(() => {
@@ -201,11 +219,12 @@ export function playMove(board: Board, trait: number, move: Move) {
 export function onCellClick(y: number, x: number) {
 	batch(() => {
 		board$.set(playMove(board$(), trait$(), [y, x]));
-		moves$.update(moves => [...moves, {trait: trait$(), x, y}]);
+		moves$.update(moves => [...moves, {x, y}]);
 		trait$.update((trait) => trait * -1);
 	});
 	if (!playableCells$().length) {
 		trait$.update((trait) => trait * -1);
+		moves$.update(moves => [...moves, {x: undefined, y: undefined}]);
 	}
 	console.log("state", state$().trait, state$().nbWhite, state$().nbBlack);
 }

@@ -47,7 +47,8 @@
 	--width-pawn-value: 50px;
 	--height-pawn-trait: 30px;
 	--height-pawn-value: 50px;
-	--margin-top-space-element: 10px;
+	--margin-top-space-element: 15px;
 	--gap-info: 4%;
 	--height-ratio-control: 8px;
+	--dividing-line: 1px solid rgb(255 255 255 / 25%);
 }

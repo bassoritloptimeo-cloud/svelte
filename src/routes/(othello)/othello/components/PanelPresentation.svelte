@@ -28,7 +28,7 @@
 
 	.container {
 		margin-bottom: var(--margin-top-space-element);
-		border-bottom: 1px solid rgb(255 255 255 / 25%);
+		border-bottom: var(--dividing-line);
 		width: 100%;
 	}
 

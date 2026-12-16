@@ -1,11 +1,12 @@
 <script lang="ts">
+
+    import {letters} from "../code.ts";
 	interface Props {
 		isLast: boolean;
 		index: number;
 		letter?: boolean;
 	}
 
-	const letters = ["A", "	B", "C", "D", "E", "F", "G", "H"];
 
 	const {index, letter = false, isLast}: Props = $props();
 </script>
