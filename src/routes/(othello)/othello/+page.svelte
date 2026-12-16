@@ -1,7 +1,6 @@
 <script lang="ts">
 	import Board from "./components/Board.svelte";
 	import "./othello.css";
-	import "./global.css"
 	import Panel from "./components/Panel.svelte";
 </script>
 
