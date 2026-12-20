@@ -11,19 +11,46 @@
 <div class="container">
 	<h1 class="title-list">JOURNAL DES COUPS</h1>
 	<div class="container-list">
-		<div class="list">
-			<div class="players white">
-				<h2>White</h2>
-			</div>
+		<div class="titles-column">
 			<div class="players black">
 				<h2>Black</h2>
 			</div>
-			
+			<div class="players white">
+				<h2>White</h2>
+			</div>
+		</div>
+
+		
+
+		<div class="list">
+			{#each movesLetters as movesLetter, i (i)}
+				<div class="move">
+					<button>
+						<p>{movesLetter}</p>
+					</button>
+				</div>
+			{/each}
 		</div>
 	</div>
 </div>
 
 <style>
+
+	.move {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		background-color: black;
+	}
+
+	.titles-column{
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		background-color: white;
+		width: 100%;
+		gap: 2px;
+		border-bottom: 3px solid white;
+	}
 
 	.white {
 		border-right: 2px;
@@ -51,7 +78,8 @@
 	}
 
 	.container-list {
-		
+		height: 20rem;
+		overflow-y: auto;
 		background-color: black;
 		border: 1px solid rgb(255 255 255 / 15%);
 		border-radius: var(--border-radius-container);
@@ -62,9 +90,7 @@
 	.list {
 		display: grid;
 		grid-template-columns: 1fr 1fr;
-		background-color: white;
 		width: 100%;
-		gap: 2px;
 	}
 
 	.title-list {
@@ -79,5 +105,13 @@
 		color: white;
 		font-size: 1rem;
 	}
+
+	p {
+		color: white;
+		margin: 2px
+	}
+
+	
+
 
 </style>
