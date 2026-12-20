@@ -1,70 +1,90 @@
 <script lang="ts">
 
 	interface Props {
-		movesLetters: string[];
+		movesLettersSet: string[][];
 	}
 
-	const {movesLetters}: Props = $props();
+	const {movesLettersSet}: Props = $props();
 
 </script>
 
 <div class="container">
 	<h1 class="title-list">JOURNAL DES COUPS</h1>
 	<div class="container-list">
-		<div class="titles-column">
-			<div class="players black">
-				<h2>Black</h2>
-			</div>
-			<div class="players white">
-				<h2>White</h2>
-			</div>
-		</div>
 
-		
-
-		<div class="list">
-			{#each movesLetters as movesLetter, i (i)}
-				<div class="move">
-					<button>
-						<p>{movesLetter}</p>
-					</button>
-				</div>
-			{/each}
-		</div>
+		<table>
+			<thead>
+				<tr>
+					<td></td>
+					<td class="black title-player">
+						<p>Noirs</p>
+					</td>
+					<td class="white title-player">
+						<p>Blancs</p>
+					</td>
+				</tr>
+			</thead>
+			<tbody>
+				{#each movesLettersSet as [blackMove, whiteMove] , i (i)}
+					<tr>
+						<td>
+							<p>{i + 1}</p>
+						</td>
+						<td>
+							<button>{blackMove}</button>
+						</td>
+						<td>
+							<button>{whiteMove}</button>
+						</td>
+					</tr>
+				{/each}
+			</tbody>
+		</table>
 	</div>
 </div>
 
 <style>
 
-	.move {
+	p {
+		margin: 0px;
 		display: flex;
-		flex-direction: column;
-		align-items: center;
-		background-color: black;
+		justify-content: space-evenly;
 	}
 
-	.titles-column{
-		display: grid;
-		grid-template-columns: 1fr 1fr;
-		background-color: white;
+	button {
+		display: flex;
+		justify-content: space-evenly;
 		width: 100%;
-		gap: 2px;
-		border-bottom: 3px solid white;
+		background-color: rgb(0 0 0 / 0);
+		color: white;
+		border: none;
+		border-radius: 6px;
+	}
+
+	button:hover {
+		background-color: rgb(255 255 255 / 30%);
+	}
+
+	table {
+		width: 100%;
+		border-collapse: collapse;
+	}
+	
+	td {
+		color: white;
+	}
+	
+	.black {
+		border-right: 2px solid white;
 	}
 
 	.white {
-		border-right: 2px;
-	}
-	.black {
-		border-left: 2px;
+		border-left: 2px solid white;
 	}
 
-	.players {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		background-color: black;
-		border-bottom: 2px;
+	.title-player {
+		border-bottom: 3px solid white;
+		font-size: 1.2rem;
 	}
 
 	.container {
@@ -77,6 +97,8 @@
 		margin-top: var(--margin-top-space-element);
 	}
 
+	
+
 	.container-list {
 		height: 20rem;
 		overflow-y: auto;
@@ -87,12 +109,6 @@
 		width: 100%;
 	}
 
-	.list {
-		display: grid;
-		grid-template-columns: 1fr 1fr;
-		width: 100%;
-	}
-
 	.title-list {
 		color: white;
 		font-family: var(--font-family-trait);
@@ -100,18 +116,5 @@
 		font-weight: bold;
 		margin: 10px;
 	}
-
-	h2 {
-		color: white;
-		font-size: 1rem;
-	}
-
-	p {
-		color: white;
-		margin: 2px
-	}
-
-	
-
 
 </style>

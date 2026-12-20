@@ -98,15 +98,28 @@ export const movesLetters$ = computed(() => {
 			movesDisplay.push("X");
 		}
 	}
+	if (!(movesDisplay.length % 2)) {
+		movesDisplay.push("");
+	}
 	console.log("movesDisplay", movesDisplay, moves);
 	return movesDisplay;
-})
+});
+
+export const movesLettersSet$ = computed(() => {
+	const movesLetters = movesLetters$();
+	const length = movesLetters.length;
+	const array = [];
+	for (let i = 0; i < length; i += 2) {
+		array.push([movesLetters[i], movesLetters[i + 1]]);
+	}
+	return array;
+});
 
 
 export const state$ = computed(() => {
 	const board = board$();
 	const trait = trait$();
-	const movesLetters = movesLetters$();
+	const movesLettersSet = movesLettersSet$();
 	let nbWhite = 0;
 	let nbBlack = 0;
 	for (const line of board) {
@@ -120,7 +133,7 @@ export const state$ = computed(() => {
 			}
 		}
 	}
-	return {trait, nbWhite, nbBlack, movesLetters};
+	return {trait, nbWhite, nbBlack, movesLettersSet};
 });
 
 export const playableCells$ = computed(() => {
