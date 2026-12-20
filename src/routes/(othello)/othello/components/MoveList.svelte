@@ -1,4 +1,4 @@
-<script lang="ts">
+﻿<script lang="ts">
 
 	interface Props {
 		movesLettersSet: string[][];
@@ -11,17 +11,16 @@
 <div class="container">
 	<h1 class="title-list">JOURNAL DES COUPS</h1>
 	<div class="container-list">
-
 		<table>
 			<thead>
 				<tr>
-					<td></td>
-					<td class="black title-player">
+					<th class="black title-player"></th>
+					<th class="black title-player">
 						<p>Noirs</p>
-					</td>
-					<td class="white title-player">
+					</th>
+					<th class="white title-player">
 						<p>Blancs</p>
-					</td>
+					</th>
 				</tr>
 			</thead>
 			<tbody>
@@ -67,10 +66,22 @@
 
 	table {
 		width: 100%;
-		border-collapse: collapse;
+		border-collapse: separate;
+		border-spacing: 0;
+	}
+
+	thead > tr {
+		position: sticky;
+		top: 0;
+		z-index: 2;
+		background-color: black;
+	}
+
+	tbody > tr:first-child td {
+		border-top: none;
 	}
 	
-	td {
+	td, th {
 		color: white;
 	}
 	
@@ -83,6 +94,8 @@
 	}
 
 	.title-player {
+		padding-top: 10px;
+		padding-bottom: 10px;
 		border-bottom: 3px solid white;
 		font-size: 1.2rem;
 	}
@@ -100,12 +113,13 @@
 	
 
 	.container-list {
+		position: relative;
 		height: 20rem;
 		overflow-y: auto;
 		background-color: black;
 		border: 1px solid rgb(255 255 255 / 15%);
 		border-radius: var(--border-radius-container);
-		padding: 10px 0px 10px 0px;
+		padding: 0px 0px 10px 0px;
 		width: 100%;
 	}
 
