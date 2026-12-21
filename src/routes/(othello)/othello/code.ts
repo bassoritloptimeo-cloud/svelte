@@ -261,11 +261,13 @@ export function onMoveClick(id: number) {
 		});
 		let trait = -1;
 		const moves = moves$();
-		for (let i = 0; i <= cursor; i++) {
+		for (let i = 0; i < moves.length && i <= id; i++) {
 			const move = moves[i];
 			console.log("move", move);
-			if (move.x && move.y){
-				board = playMove(board, trait, [move.y, move.x]);
+			if (move) {
+				if (move.x && move.y){
+					board = playMove(board, trait, [move.y, move.x]);
+				}
 			}
 			trait *= -1;
 		}
