@@ -37,7 +37,7 @@
 						</td>
 						<td class="move">
 							{#if whiteMove}
-								<button onclick={() => onMoveClick(2 * i + 1)}>{blackMove}</button>
+								<button onclick={() => onMoveClick(2 * i + 1)}>{whiteMove}</button>
 							{/if}
 						</td>
 					</tr>

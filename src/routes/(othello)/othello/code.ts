@@ -272,5 +272,6 @@ export function onMoveClick(id: number) {
 			trait *= -1;
 		}
 		board$.set(board);
+		trait$.set(trait);
 	});
 }
