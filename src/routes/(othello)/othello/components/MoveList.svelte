@@ -27,6 +27,15 @@
 				</tr>
 			</thead>
 			<tbody>
+				<tr>
+					<td class="id"></td>
+					<td class="move">
+						<button onclick={() => onMoveClick(-1)}>E4, D5</button>
+					</td>
+					<td class="move">
+						<button onclick={() => onMoveClick(-1)}>D4, E5</button>
+					</td>
+				</tr>
 				{#each movesLettersSet as [blackMove, whiteMove] , i (i)}
 					<tr>
 						<td class="id">

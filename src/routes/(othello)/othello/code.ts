@@ -18,7 +18,6 @@ export type MoveMemory = {
 // ------------------------------------------
 
 export const letters = ["A", "	B", "C", "D", "E", "F", "G", "H"];
-let cursor = 0;
 function createBoard({white, black}: {white: Cell[]; black: Cell[]}) {
 	const board: Board = [
 		[0, 0, 0, 0, 0, 0, 0, 0],
@@ -87,6 +86,8 @@ export const moves$ = writable(<MoveMemory[]>[]);
  *
  * Computed from `board$` and `trait$` stores.
  */
+
+
 
 export const movesLetters$ = computed(() => {
 	const moves = moves$();
@@ -235,7 +236,6 @@ export function onCellClick(y: number, x: number) {
 	batch(() => {
 		board$.set(playMove(board$(), trait$(), [y, x]));
 		moves$.update(moves => [...moves, {x, y}]);
-		cursor++;
 		trait$.update((trait) => trait * -1);
 	});
 	if (!playableCells$().length) {
@@ -265,7 +265,7 @@ export function onMoveClick(id: number) {
 			const move = moves[i];
 			console.log("move", move);
 			if (move) {
-				if (move.x && move.y){
+				if (move.x !== undefined && move.y !== undefined){
 					board = playMove(board, trait, [move.y, move.x]);
 				}
 			}
