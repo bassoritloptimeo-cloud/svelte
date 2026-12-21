@@ -1,10 +1,13 @@
 ﻿<script lang="ts">
+	import { onMoveClick } from "../code";
+
 
 	interface Props {
 		movesLettersSet: string[][];
 	}
 
 	const {movesLettersSet}: Props = $props();
+
 
 </script>
 
@@ -14,7 +17,7 @@
 		<table>
 			<thead>
 				<tr>
-					<th class="black title-player"></th>
+					<th></th>
 					<th class="black title-player">
 						<p>Noirs</p>
 					</th>
@@ -26,14 +29,16 @@
 			<tbody>
 				{#each movesLettersSet as [blackMove, whiteMove] , i (i)}
 					<tr>
-						<td>
+						<td class="id">
 							<p>{i + 1}</p>
 						</td>
-						<td>
-							<button>{blackMove}</button>
+						<td class="move">
+							<button onclick={() => onMoveClick(2 * i)}>{blackMove}</button>
 						</td>
-						<td>
-							<button>{whiteMove}</button>
+						<td class="move">
+							{#if whiteMove}
+								<button onclick={() => onMoveClick(2 * i + 1)}>{blackMove}</button>
+							{/if}
 						</td>
 					</tr>
 				{/each}
@@ -84,7 +89,11 @@
 	td, th {
 		color: white;
 	}
-	
+
+	.move {
+		background-color: rgb(255 255 255 / 15%);
+	}
+
 	.black {
 		border-right: 2px solid white;
 	}

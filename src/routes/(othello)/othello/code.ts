@@ -18,7 +18,7 @@ export type MoveMemory = {
 // ------------------------------------------
 
 export const letters = ["A", "	B", "C", "D", "E", "F", "G", "H"];
-
+let cursor = 0;
 function createBoard({white, black}: {white: Cell[]; black: Cell[]}) {
 	const board: Board = [
 		[0, 0, 0, 0, 0, 0, 0, 0],
@@ -98,9 +98,11 @@ export const movesLetters$ = computed(() => {
 			movesDisplay.push("X");
 		}
 	}
+	/*
 	if (!(movesDisplay.length % 2)) {
 		movesDisplay.push("");
 	}
+	*/
 	console.log("movesDisplay", movesDisplay, moves);
 	return movesDisplay;
 });
@@ -233,11 +235,40 @@ export function onCellClick(y: number, x: number) {
 	batch(() => {
 		board$.set(playMove(board$(), trait$(), [y, x]));
 		moves$.update(moves => [...moves, {x, y}]);
+		cursor++;
 		trait$.update((trait) => trait * -1);
 	});
 	if (!playableCells$().length) {
+		console.warn("Not move possible");
 		trait$.update((trait) => trait * -1);
 		moves$.update(moves => [...moves, {x: undefined, y: undefined}]);
 	}
 	console.log("state", state$().trait, state$().nbWhite, state$().nbBlack);
+}
+
+export function onMoveClick(id: number) {
+	console.warn("id", id);
+	batch(() => {
+		let board = createBoard({
+			white: [
+				{x: 3, y: 3},
+				{x: 4, y: 4},
+			],
+			black: [
+				{x: 3, y: 4},
+				{x: 4, y: 3},
+			],
+		});
+		let trait = -1;
+		const moves = moves$();
+		for (let i = 0; i <= cursor; i++) {
+			const move = moves[i];
+			console.log("move", move);
+			if (move.x && move.y){
+				board = playMove(board, trait, [move.y, move.x]);
+			}
+			trait *= -1;
+		}
+		board$.set(board);
+	});
 }
