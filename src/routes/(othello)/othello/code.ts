@@ -1,4 +1,4 @@
-import {batch, computed, writable} from "@amadeus-it-group/tansu";
+import {batch, computed, untrack, writable} from "@amadeus-it-group/tansu";
 
 interface Cell {
 	x: number;
@@ -52,6 +52,9 @@ export const directions: Direction[] = [
 	[1, 1],
 ];
 
+let cursor = 0;
+
+
 // ------------------------------------------
 // writable
 // ------------------------------------------
@@ -86,6 +89,14 @@ export const moves$ = writable(<MoveMemory[]>[]);
  *
  * Computed from `board$` and `trait$` stores.
  */
+
+
+const finalBoard$ = computed(() => {
+	const moves = moves$();
+	const board = untrack(() => board$());
+	const trait = untrack(() => trait$());
+	return playMoves(moves, board, trait, moves.length).board;
+});
 
 
 
@@ -227,6 +238,20 @@ export function playMove(board: Board, trait: number, move: Move) {
 	return newBoard;
 }
 
+function playMoves(moves: MoveMemory[], board: Board, trait: number, id: number) {
+	for (let i = 0; i < moves.length && i <= id; i++) {
+		const move = moves[i];
+		console.log("move", move);
+		if (move) {
+			if (move.x !== undefined && move.y !== undefined){
+				board = playMove(board, trait, [move.y, move.x]);
+			}
+		}
+		trait *= -1;
+	}
+	return {trait, board};
+}
+
 // ------------------------------------------
 // Actions
 // ------------------------------------------
@@ -235,21 +260,27 @@ export function playMove(board: Board, trait: number, move: Move) {
 export function onCellClick(y: number, x: number) {
 	batch(() => {
 		board$.set(playMove(board$(), trait$(), [y, x]));
-		moves$.update(moves => [...moves, {x, y}]);
-		trait$.update((trait) => trait * -1);
+		const moves = moves$();
+		const lengthMoves = moves.length;
+		if (playableCells$().length) {
+			trait$.update((trait) => trait * -1);
+			if (cursor === lengthMoves) {
+				moves.push({x, y});
+			}
+		} else if (cursor === lengthMoves && JSON.stringify(board$()) === JSON.stringify(finalBoard$())) {
+			console.warn("Not move possible");
+			moves.push({x: undefined, y: undefined});
+		}
+		moves$.set(moves);
+		console.log("state", state$().trait, state$().nbWhite, state$().nbBlack);
+		cursor++;
 	});
-	if (!playableCells$().length) {
-		console.warn("Not move possible");
-		trait$.update((trait) => trait * -1);
-		moves$.update(moves => [...moves, {x: undefined, y: undefined}]);
-	}
-	console.log("state", state$().trait, state$().nbWhite, state$().nbBlack);
 }
 
 export function onMoveClick(id: number) {
 	console.warn("id", id);
 	batch(() => {
-		let board = createBoard({
+		const board = createBoard({
 			white: [
 				{x: 3, y: 3},
 				{x: 4, y: 4},
@@ -259,19 +290,14 @@ export function onMoveClick(id: number) {
 				{x: 4, y: 3},
 			],
 		});
-		let trait = -1;
+		const trait = -1;
 		const moves = moves$();
-		for (let i = 0; i < moves.length && i <= id; i++) {
-			const move = moves[i];
-			console.log("move", move);
-			if (move) {
-				if (move.x !== undefined && move.y !== undefined){
-					board = playMove(board, trait, [move.y, move.x]);
-				}
-			}
-			trait *= -1;
-		}
-		board$.set(board);
-		trait$.set(trait);
+		const info = playMoves(moves, board, trait, id);
+		board$.set(info.board);
+		trait$.set(info.trait);
+		cursor = id;
 	});
 }
+
+
+
