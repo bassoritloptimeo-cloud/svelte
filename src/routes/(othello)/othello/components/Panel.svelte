@@ -11,11 +11,11 @@
 </script>
 
 <div class="panel">
-	<PanelPresentation somme={somme} />
-	<TraitContainer trait={trait} />
-	<PlayerInfo nbWhite={nbWhite} nbBlack={nbBlack} trait={trait} />
-	<ProgressBar nbWhite={nbWhite} nbBlack={nbBlack} />
-	<MoveList movesLettersSet={movesLettersSet} />
+	<PanelPresentation {somme} />
+	<TraitContainer {trait} />
+	<PlayerInfo {nbWhite} {nbBlack} {trait} />
+	<ProgressBar {nbWhite} {nbBlack} />
+	<MoveList {movesLettersSet} />
 </div>
 
 <style>
@@ -41,5 +41,4 @@
 		font-family: var(--font-family-trait);
 		color: white;
 	}
-
 </style>

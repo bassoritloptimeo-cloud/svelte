@@ -2,9 +2,11 @@
 	import Board from "./components/Board.svelte";
 	import "./othello.css";
 	import Panel from "./components/Panel.svelte";
+	import {onKeyDown} from "./code";
 </script>
 
-<div class="board-parent">
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+<div class="board-parent" onkeydown={onKeyDown}>
 	<div class="left">
 		<Panel />
 	</div>

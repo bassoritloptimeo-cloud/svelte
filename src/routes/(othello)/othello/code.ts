@@ -9,8 +9,8 @@ export type Board = number[][];
 type Direction = [number, number];
 type Move = [number, number];
 export type MoveMemory = {
-	x: number | undefined
-	y: number | undefined
+	x: number | undefined;
+	y: number | undefined;
 };
 
 // ------------------------------------------
@@ -40,7 +40,6 @@ function createBoard({white, black}: {white: Cell[]; black: Cell[]}) {
 	return board;
 }
 
-
 export const directions: Direction[] = [
 	[-1, -1],
 	[-1, 0],
@@ -52,8 +51,8 @@ export const directions: Direction[] = [
 	[1, 1],
 ];
 
+let endVariation = true;
 let cursor = 0;
-
 
 // ------------------------------------------
 // writable
@@ -90,13 +89,9 @@ export const moves$ = writable(<MoveMemory[]>[]);
  * Computed from `board$` and `trait$` stores.
  */
 
-
-
-
-
 export const movesLetters$ = computed(() => {
 	const moves = moves$();
-	const movesDisplay = []
+	const movesDisplay = [];
 	for (const move of moves) {
 		if (move.x !== undefined) {
 			movesDisplay.push(`${letters[move.x]}${move.y! + 1}`);
@@ -122,7 +117,6 @@ export const movesLettersSet$ = computed(() => {
 	}
 	return array;
 });
-
 
 export const state$ = computed(() => {
 	const board = board$();
@@ -237,7 +231,7 @@ function playMoves(moves: MoveMemory[], board: Board, trait: number, id: number)
 		const move = moves[i];
 		console.log("move", move);
 		if (move) {
-			if (move.x !== undefined && move.y !== undefined){
+			if (move.x !== undefined && move.y !== undefined) {
 				board = playMove(board, trait, [move.y, move.x]);
 			}
 		}
@@ -250,30 +244,30 @@ function playMoves(moves: MoveMemory[], board: Board, trait: number, id: number)
 // Actions
 // ------------------------------------------
 
-
 export function onCellClick(y: number, x: number) {
 	batch(() => {
 		board$.set(playMove(board$(), trait$(), [y, x]));
 		const moves = moves$();
-		const lengthMoves = moves.length;
 		if (playableCells$().length) {
 			trait$.update((trait) => trait * -1);
-			if (cursor === lengthMoves) {
+			if (endVariation) {
 				moves.push({x, y});
+				cursor++;
 			}
-		} else if (cursor === lengthMoves) {
+		} else if (endVariation) {
 			console.warn("Not move possible");
 			moves.push({x: undefined, y: undefined});
+			cursor++;
 		}
 		moves$.set(moves);
 		console.log("state", state$().trait, state$().nbWhite, state$().nbBlack);
-		cursor++;
 	});
 }
 
 export function onMoveClick(id: number) {
 	console.warn("id", id);
 	batch(() => {
+		cursor = id;
 		const board = createBoard({
 			white: [
 				{x: 3, y: 3},
@@ -287,11 +281,26 @@ export function onMoveClick(id: number) {
 		const trait = -1;
 		const moves = moves$();
 		const info = playMoves(moves, board, trait, id);
+		if (id === moves.length - 1) {
+			endVariation = true;
+		} else {
+			endVariation = false;
+		}
 		board$.set(info.board);
 		trait$.set(info.trait);
-		cursor = id;
 	});
 }
 
-
-
+export function onKeyDown(event: KeyboardEvent) {
+	const key = event.key;
+	if (key === "ArrowUp") {
+		onMoveClick(-1);
+	} else if (key === "ArrowDown") {
+		console.log("moves$().length - 1", moves$().length - 1);
+		onMoveClick(moves$().length - 1);
+	} else if (key === "ArrowRight") {
+		onMoveClick(cursor + 1);
+	} else if (key === "ArrowLeft") {
+		onMoveClick(cursor - 1);
+	}
+}

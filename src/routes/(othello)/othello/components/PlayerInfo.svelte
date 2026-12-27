@@ -8,7 +8,6 @@
 	}
 
 	const {nbWhite, nbBlack, trait}: Props = $props();
-
 </script>
 
 <div class="players-info">
@@ -25,8 +24,7 @@
 			<p class="number-point">
 				<span
 					class={"variable-info " +
-						(trait === 1 ? "is-not-the-number-in-trait" : "is-the-number-in-trait")}
-					>{nbBlack}</span
+						(trait === 1 ? "is-not-the-number-in-trait" : "is-the-number-in-trait")}>{nbBlack}</span
 				>
 				<br />
 				PIONS
@@ -46,8 +44,7 @@
 			<p class="number-point">
 				<span
 					class={"variable-info " +
-						(trait === 1 ? "is-the-number-in-trait" : "is-not-the-number-in-trait")}
-					>{nbWhite}</span
+						(trait === 1 ? "is-the-number-in-trait" : "is-not-the-number-in-trait")}>{nbWhite}</span
 				>
 				<br />
 				PIONS
@@ -57,7 +54,6 @@
 </div>
 
 <style>
-
 	.players-info {
 		display: grid;
 		grid-template-columns: 1fr 1fr;
@@ -99,5 +95,4 @@
 		align-items: center;
 		color: var(--color-text-inert);
 	}
-
 </style>

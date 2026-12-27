@@ -42,7 +42,13 @@
 	<div class="settings">
 		<h3>Hauteur</h3>
 		<div class="slide">
-			<input type="range" min="1" max="50" bind:value={$floors$} class="slider slider_length slider_height" />
+			<input
+				type="range"
+				min="1"
+				max="50"
+				bind:value={$floors$}
+				class="slider slider_length slider_height"
+			/>
 			<h4 class="height">{$floors$}</h4>
 		</div>
 		<h3>Largeur</h3>

@@ -1,14 +1,11 @@
 ﻿<script lang="ts">
-	import { onMoveClick } from "../code";
-
+	import {onMoveClick} from "../code";
 
 	interface Props {
 		movesLettersSet: string[][];
 	}
 
 	const {movesLettersSet}: Props = $props();
-
-
 </script>
 
 <div class="container">
@@ -36,7 +33,7 @@
 						<button onclick={() => onMoveClick(-1)}>D4, E5</button>
 					</td>
 				</tr>
-				{#each movesLettersSet as [blackMove, whiteMove] , i (i)}
+				{#each movesLettersSet as [blackMove, whiteMove], i (i)}
 					<tr>
 						<td class="id">
 							<p>{i + 1}</p>
@@ -57,9 +54,8 @@
 </div>
 
 <style>
-
 	p {
-		margin: 0px;
+		margin: 0;
 		display: flex;
 		justify-content: space-evenly;
 	}
@@ -68,7 +64,7 @@
 		display: flex;
 		justify-content: space-evenly;
 		width: 100%;
-		background-color: rgb(0 0 0 / 0);
+		background-color: rgb(0 0 0 / 0%);
 		color: white;
 		border: none;
 		border-radius: 6px;
@@ -94,8 +90,9 @@
 	tbody > tr:first-child td {
 		border-top: none;
 	}
-	
-	td, th {
+
+	td,
+	th {
 		color: white;
 	}
 
@@ -128,8 +125,6 @@
 		margin-top: var(--margin-top-space-element);
 	}
 
-	
-
 	.container-list {
 		position: relative;
 		height: 20rem;
@@ -137,7 +132,7 @@
 		background-color: black;
 		border: 1px solid rgb(255 255 255 / 15%);
 		border-radius: var(--border-radius-container);
-		padding: 0px 0px 10px 0px;
+		padding: 0 0 10px;
 		width: 100%;
 	}
 
@@ -148,5 +143,4 @@
 		font-weight: bold;
 		margin: 10px;
 	}
-
 </style>

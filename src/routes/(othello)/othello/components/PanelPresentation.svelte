@@ -1,11 +1,9 @@
 <script lang="ts">
-
 	interface Props {
 		somme: number;
 	}
 
 	const {somme}: Props = $props();
-
 </script>
 
 <div class="container">
@@ -25,7 +23,6 @@
 </div>
 
 <style>
-
 	.container {
 		margin-bottom: var(--margin-top-space-element);
 		border-bottom: var(--dividing-line);
@@ -44,7 +41,4 @@
 		font-family: var(--font-family-trait);
 		color: rgb(255 255 255 / 80%);
 	}
-
-	
-
 </style>

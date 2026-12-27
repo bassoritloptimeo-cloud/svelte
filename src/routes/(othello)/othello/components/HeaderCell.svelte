@@ -1,12 +1,10 @@
 <script lang="ts">
-
-    import {letters} from "../code.ts";
+	import {letters} from "../code.ts";
 	interface Props {
 		isLast: boolean;
 		index: number;
 		letter?: boolean;
 	}
-
 
 	const {index, letter = false, isLast}: Props = $props();
 </script>

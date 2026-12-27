@@ -1,15 +1,12 @@
 <script lang="ts">
-
 	import Pawn from "./Pawn.svelte";
 
 	interface Props {
-		trait: number,
-
+		trait: number;
 	}
 
 	const {trait}: Props = $props();
 	const nameTrait = $derived(trait === 1 ? "BLANCS" : "NOIRS");
-
 </script>
 
 <div class="trait-container">
@@ -29,7 +26,6 @@
 </div>
 
 <style>
-
 	.trait-container {
 		padding-top: var(--padding-container);
 		padding-bottom: var(--padding-container);
@@ -77,5 +73,4 @@
 	.trait-text {
 		color: var(--color-text-inert);
 	}
-
 </style>

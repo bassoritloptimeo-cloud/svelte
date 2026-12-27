@@ -1,5 +1,4 @@
 <script lang="ts">
-
 	interface Props {
 		nbWhite: number;
 		nbBlack: number;
@@ -7,7 +6,6 @@
 
 	const {nbWhite, nbBlack}: Props = $props();
 	const somme = $derived(nbWhite + nbBlack);
-
 </script>
 
 <div class="progress-bar-container">
@@ -19,7 +17,6 @@
 </div>
 
 <style>
-
 	.progress-bar-infos {
 		display: flex;
 		justify-content: space-evenly;
@@ -46,5 +43,4 @@
 	span {
 		color: white;
 	}
-
 </style>
