@@ -1,4 +1,4 @@
-import {batch, computed, untrack, writable} from "@amadeus-it-group/tansu";
+import {batch, computed, writable} from "@amadeus-it-group/tansu";
 
 interface Cell {
 	x: number;
@@ -91,12 +91,6 @@ export const moves$ = writable(<MoveMemory[]>[]);
  */
 
 
-const finalBoard$ = computed(() => {
-	const moves = moves$();
-	const board = untrack(() => board$());
-	const trait = untrack(() => trait$());
-	return playMoves(moves, board, trait, moves.length).board;
-});
 
 
 
@@ -267,7 +261,7 @@ export function onCellClick(y: number, x: number) {
 			if (cursor === lengthMoves) {
 				moves.push({x, y});
 			}
-		} else if (cursor === lengthMoves && JSON.stringify(board$()) === JSON.stringify(finalBoard$())) {
+		} else if (cursor === lengthMoves) {
 			console.warn("Not move possible");
 			moves.push({x: undefined, y: undefined});
 		}
