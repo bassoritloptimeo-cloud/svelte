@@ -42,8 +42,8 @@
 	<div class="settings">
 		<h3>Hauteur</h3>
 		<div class="slide">
-			<input type="range" min="1" max="50" bind:value={$height$} class="slider slider_height" />
-			<h4 class="height">{$height$}</h4>
+			<input type="range" min="1" max="50" bind:value={$floors$} class="slider slider_length slider_height" />
+			<h4 class="height">{$floors$}</h4>
 		</div>
 		<h3>Largeur</h3>
 		<div class="slide">
@@ -52,8 +52,8 @@
 		</div>
 		<h3>Longueur</h3>
 		<div class="slide">
-			<input type="range" min="1" max="50" bind:value={$floors$} class="slider slider_length" />
-			<h4 class="length">{$floors$}</h4>
+			<input type="range" min="1" max="50" bind:value={$height$} class="slider slider_height" />
+			<h4 class="length">{$height$}</h4>
 		</div>
 	</div>
 {/if}
