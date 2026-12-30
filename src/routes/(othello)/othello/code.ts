@@ -304,14 +304,14 @@ export function onKeyDown(event: KeyboardEvent) {
 	}
 }
 
-export const column$ = writable<number | undefined>(undefined);
-export const row$ = writable<number | undefined>(undefined);
+export const column$ = writable<number>(0);
+export const row$ = writable<number>(0);
 
-export function onRightClick(event: MouseEvent, menu: HTMLElement | undefined) {
-    event.preventDefault();
-	menu?.showPopover({ source: event.currentTarget as HTMLElement });
-	const selectedCell = event.currentTarget as HTMLTableCellElement;
-	column$.set(selectedCell.cellIndex);
-    row$.set((selectedCell.parentElement as HTMLTableRowElement)?.rowIndex);
+export function onRightClick(event: MouseEvent, menu: HTMLElement | undefined, rowIndex: number, columnIndex: number) {
+	event.preventDefault();
+	menu?.showPopover({source: event.currentTarget as HTMLElement});
+	column$.set(columnIndex);
+	row$.set(rowIndex);
 	console.log("clickID", column$(), row$());
+	console.log("state", state$());
 }

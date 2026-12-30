@@ -40,10 +40,10 @@
 						<td class="id">
 							<p>{i + 1}</p>
 						</td>
-						<td class="move" oncontextmenu={(e) => onRightClick(e, menu)}>
+						<td class="move" oncontextmenu={(e) => onRightClick(e, menu, i, 0)}>
 							<button onclick={() => onMoveClick(2 * i)}>{blackMove}</button>
 						</td>
-						<td class="move" oncontextmenu={(e) => onRightClick(e, menu)}>
+						<td class="move" oncontextmenu={(e) => onRightClick(e, menu, i, 1)}>
 							{#if whiteMove}
 								<button onclick={() => onMoveClick(2 * i + 1)}>{whiteMove}</button>
 							{/if}
@@ -56,7 +56,6 @@
 		<div bind:this={menu} class="container-menu" popover="auto">
 			<MovesActions />
 		</div>
-
 	</div>
 </div>
 
@@ -106,10 +105,8 @@
 	.container-menu {
 		position: fixed;
 		position-anchor: auto;
-
 		top: anchor(bottom);
 		left: anchor(left);
-
 		margin: 0;
 	}
 
