@@ -13,7 +13,6 @@
 	<div>
 		<Board />
 	</div>
-	<div class="right"></div>
 </div>
 
 <style>

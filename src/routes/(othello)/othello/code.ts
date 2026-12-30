@@ -53,7 +53,6 @@ export const directions: Direction[] = [
 
 let endVariation = true;
 let cursor = 0;
-
 // ------------------------------------------
 // writable
 // ------------------------------------------
@@ -303,4 +302,16 @@ export function onKeyDown(event: KeyboardEvent) {
 	} else if (key === "ArrowLeft") {
 		onMoveClick(cursor - 1);
 	}
+}
+
+export const column$ = writable<number | undefined>(undefined);
+export const row$ = writable<number | undefined>(undefined);
+
+export function onRightClick(event: MouseEvent, menu: HTMLElement | undefined) {
+    event.preventDefault();
+	menu?.showPopover({ source: event.currentTarget as HTMLElement });
+	const selectedCell = event.currentTarget as HTMLTableCellElement;
+	column$.set(selectedCell.cellIndex);
+    row$.set((selectedCell.parentElement as HTMLTableRowElement)?.rowIndex);
+	console.log("clickID", column$(), row$());
 }

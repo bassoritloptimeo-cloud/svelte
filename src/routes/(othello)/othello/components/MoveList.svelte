@@ -1,11 +1,13 @@
 ﻿<script lang="ts">
-	import {onMoveClick} from "../code";
+	import {onMoveClick, onRightClick} from "../code";
+	import MovesActions from "./MovesActions.svelte";
 
 	interface Props {
 		movesLettersSet: string[][];
 	}
 
 	const {movesLettersSet}: Props = $props();
+	let menu: HTMLElement | undefined = $state(undefined);
 </script>
 
 <div class="container">
@@ -38,10 +40,10 @@
 						<td class="id">
 							<p>{i + 1}</p>
 						</td>
-						<td class="move">
+						<td class="move" oncontextmenu={(e) => onRightClick(e, menu)}>
 							<button onclick={() => onMoveClick(2 * i)}>{blackMove}</button>
 						</td>
-						<td class="move">
+						<td class="move" oncontextmenu={(e) => onRightClick(e, menu)}>
 							{#if whiteMove}
 								<button onclick={() => onMoveClick(2 * i + 1)}>{whiteMove}</button>
 							{/if}
@@ -50,6 +52,11 @@
 				{/each}
 			</tbody>
 		</table>
+
+		<div bind:this={menu} class="container-menu" popover="auto">
+			<MovesActions />
+		</div>
+
 	</div>
 </div>
 
@@ -94,6 +101,16 @@
 	td,
 	th {
 		color: white;
+	}
+
+	.container-menu {
+		position: fixed;
+		position-anchor: auto;
+
+		top: anchor(bottom);
+		left: anchor(left);
+
+		margin: 0;
 	}
 
 	.move {
