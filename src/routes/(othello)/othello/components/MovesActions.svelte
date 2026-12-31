@@ -1,5 +1,5 @@
 <script lang="ts">
-	import {column$, onMoveClick, row$, state$, supprClick} from "../code";
+	import {column$, inMoveVariation$, moves$, onMoveClick, row$, state$, supprClick} from "../code";
 	const movesLettersSet = $derived($state$.movesLettersSet);
 	const target = $derived(movesLettersSet?.[$row$]?.[$column$] ?? "");
 	const id = $derived(2 * $row$ + $column$);
@@ -8,6 +8,7 @@
 
 	function onClick(isMove: boolean, id: number) {
 		const popover = menu?.closest<HTMLElement>("[popover]");
+		const inVariation = inMoveVariation$();
 		if (popover?.matches(":popover-open")) {
 			popover.hidePopover();
 		}
@@ -15,6 +16,10 @@
 			onMoveClick(id);
 		} else {
 			supprClick(id);
+		}
+
+		if (inVariation) {
+			onMoveClick(moves$().length - 1);
 		}
 	}
 
