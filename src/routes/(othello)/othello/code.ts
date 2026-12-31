@@ -51,11 +51,11 @@ export const directions: Direction[] = [
 	[1, 1],
 ];
 
-let endVariation = true;
 let cursor = 0;
 // ------------------------------------------
 // writable
 // ------------------------------------------
+
 
 export const board$ = writable(
 	createBoard({
@@ -72,6 +72,7 @@ export const board$ = writable(
 
 export const trait$ = writable(-1);
 export const moves$ = writable(<MoveMemory[]>[]);
+export const inMoveVariation$ = writable(<boolean>true)
 
 // ------------------------------------------
 // computed
@@ -87,6 +88,7 @@ export const moves$ = writable(<MoveMemory[]>[]);
  *
  * Computed from `board$` and `trait$` stores.
  */
+
 
 export const movesLetters$ = computed(() => {
 	const moves = moves$();
@@ -247,17 +249,24 @@ export function onCellClick(y: number, x: number) {
 	batch(() => {
 		board$.set(playMove(board$(), trait$(), [y, x]));
 		const moves = moves$();
+		let inMoveVariation = inMoveVariation$();
+		const variationMove = moves?.[cursor + 1];
 		if (playableCells$().length) {
-			trait$.update((trait) => trait * -1);
-			if (endVariation) {
-				moves.push({x, y});
-				cursor++;
+			if (!(inMoveVariation && variationMove?.x === x && variationMove?.y === y) && variationMove !== undefined) {
+				inMoveVariation = false;
 			}
-		} else if (endVariation) {
+			trait$.update((trait) => trait * -1);
+			console.log("inMoveVariation", inMoveVariation);
+			console.log("cursor", cursor);
+			if (inMoveVariation && variationMove === undefined) {
+				moves.push({x, y});
+			}
+		} else if (inMoveVariation && variationMove === undefined) {
 			console.warn("Not move possible");
 			moves.push({x: undefined, y: undefined});
-			cursor++;
 		}
+		cursor++;
+		inMoveVariation$.set(inMoveVariation);
 		moves$.set(moves);
 		console.log("state", state$().trait, state$().nbWhite, state$().nbBlack);
 	});
@@ -280,11 +289,8 @@ export function onMoveClick(id: number) {
 		const trait = -1;
 		const moves = moves$();
 		const info = playMoves(moves, board, trait, id);
-		if (id === moves.length - 1) {
-			endVariation = true;
-		} else {
-			endVariation = false;
-		}
+		console.log("cursor", cursor);
+		inMoveVariation$.set(true);
 		board$.set(info.board);
 		trait$.set(info.trait);
 	});
@@ -314,4 +320,10 @@ export function onRightClick(event: MouseEvent, menu: HTMLElement | undefined, r
 	row$.set(rowIndex);
 	console.log("clickID", column$(), row$());
 	console.log("state", state$());
+}
+
+
+export function supprClick(id: number) {
+	const moves = moves$();
+	moves$.set(moves.slice(0, id + 1));
 }

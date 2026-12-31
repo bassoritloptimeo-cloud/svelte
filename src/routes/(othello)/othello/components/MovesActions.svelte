@@ -1,41 +1,92 @@
-<script>
-	import {column$, row$, state$} from "../code";
+<script lang="ts">
+	import {column$, onMoveClick, row$, state$, supprClick} from "../code";
 	const movesLettersSet = $derived($state$.movesLettersSet);
+	const target = $derived(movesLettersSet?.[$row$]?.[$column$] ?? "");
+	const id = $derived(2 * $row$ + $column$);
+
+	let menu: HTMLElement;
+
+	function onClick(isMove: boolean, id: number) {
+		const popover = menu?.closest<HTMLElement>("[popover]");
+		if (popover?.matches(":popover-open")) {
+			popover.hidePopover();
+		}
+		if (isMove) {
+			onMoveClick(id);
+		} else {
+			supprClick(id);
+		}
+	}
 
 </script>
 
-<div class="font">
-	<button>Aller à {`${movesLettersSet.length ? movesLettersSet[$row$][$column$] : ""}`}</button>
-	<button>Supprimer à partir d'ici</button>
-</div>
+{#if movesLettersSet.length}
+	<div class="container" bind:this={menu}>
+		<div class="title-container">
+			<h1 class="title">{`${$row$ + 1}. ${target}`}</h1>
+		</div>
+		<div class="button-container">
+			<button onclick={() => onClick(true, id)}>Aller à
+				<span class="move">{`${$row$ + 1}. ${target}`}</span>
+			</button>
+			<button class="button-bottom" onclick={() => onClick(false, id)}>Supprimer à partir d'ici</button>
+		</div>
+	</div>
+{/if}
 
 <style>
-	.font {
+	.container {
 		position: fixed;
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		justify-content: space-evenly;
 		background-color: #1b1a18;
-		width: 15rem;
+		width: 20rem;
 		aspect-ratio: 3;
 		border-radius: 20px;
 		border: 3px solid var(--border-color-trait-child);
 	}
 
-	button {
-		background-color: black;
-		padding: 5px;
-		border-radius: 8px;
+	.button-container {
+		height: 70%;
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		justify-content: space-evenly;
+	}
+
+	.move {
+		font-weight: bold;
+		color: rgb(214, 147, 21);
+	}
+
+	.title-container {
+		width: 100%;
+		height: 30%;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		background: linear-gradient(45deg, #363634, #474644, #635e55);
+		border-radius: 17px 17px 0px 0px;
+	}
+
+	.title {
+		font-weight: 900;
+		font-size: 1.2rem;
 		color: white;
-		box-shadow: 5px 5px 0 0 rgb(0 0 0);
+	}
+
+	.button-bottom {
+		border-radius: 0px 0px 17px 17px;
+	}
+
+	button {
+		background-color: rgb(0 0 0 / 0);
+		padding: 5px;
+		color: white;
+		border: none;
+		height: 50%;
 	}
 
 	button:hover {
-		background-color: rgb(90 89 89);
+		background-color: rgb(71, 67, 67);
 	}
 
-	button:active {
-		box-shadow: none;
-	}
 </style>
