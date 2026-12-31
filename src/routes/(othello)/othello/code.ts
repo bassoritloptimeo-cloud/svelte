@@ -56,7 +56,16 @@ let cursor = 0;
 // writable
 // ------------------------------------------
 
-
+/**
+ * Board state store.
+ *
+ * Holds the game board as a two-dimensional array where:
+ * - 0 represents an empty cell
+ * - 1 represents a white pawn
+ * - -1 represents a black pawn
+ *
+ * Initially populated with four pawns in the center of the board, arranged in a diamond pattern.
+ */
 export const board$ = writable(
 	createBoard({
 		white: [
@@ -72,7 +81,7 @@ export const board$ = writable(
 
 export const trait$ = writable(-1);
 export const moves$ = writable(<MoveMemory[]>[]);
-export const inMoveVariation$ = writable(<boolean>true)
+export const inMoveVariation$ = writable(<boolean>true);
 
 // ------------------------------------------
 // computed
@@ -88,8 +97,6 @@ export const inMoveVariation$ = writable(<boolean>true)
  *
  * Computed from `board$` and `trait$` stores.
  */
-
-
 export const movesLetters$ = computed(() => {
 	const moves = moves$();
 	const movesDisplay = [];
@@ -109,7 +116,14 @@ export const movesLetters$ = computed(() => {
 	return movesDisplay;
 });
 
-export const movesLettersSet$ = computed(() => {
+/**
+ * Computed store for grouped move letters.
+ *
+ * Groups consecutive move letters into pairs from `movesLetterPairs$` for side-by-side display.
+ * Each pair represents two adjacent moves in the game history.
+ * Returns an array of [move1, move2] tuples, where each element is a letter string.
+ */
+export const movesLetterPairs$ = computed(() => {
 	const movesLetters = movesLetters$();
 	const length = movesLetters.length;
 	const array = [];
@@ -122,7 +136,7 @@ export const movesLettersSet$ = computed(() => {
 export const state$ = computed(() => {
 	const board = board$();
 	const trait = trait$();
-	const movesLettersSet = movesLettersSet$();
+	const movesLetterPairs = movesLetterPairs$();
 	let nbWhite = 0;
 	let nbBlack = 0;
 	for (const line of board) {
@@ -136,7 +150,7 @@ export const state$ = computed(() => {
 			}
 		}
 	}
-	return {trait, nbWhite, nbBlack, movesLettersSet};
+	return {trait, nbWhite, nbBlack, movesLetterPairs};
 });
 
 export const playableCells$ = computed(() => {
@@ -252,7 +266,10 @@ export function onCellClick(y: number, x: number) {
 		let inMoveVariation = inMoveVariation$();
 		const variationMove = moves?.[cursor + 1];
 		if (playableCells$().length) {
-			if (!(inMoveVariation && variationMove?.x === x && variationMove?.y === y) && variationMove !== undefined) {
+			if (
+				!(inMoveVariation && variationMove?.x === x && variationMove?.y === y) &&
+				variationMove !== undefined
+			) {
 				inMoveVariation = false;
 			}
 			trait$.update((trait) => trait * -1);
@@ -313,7 +330,12 @@ export function onKeyDown(event: KeyboardEvent) {
 export const column$ = writable<number>(0);
 export const row$ = writable<number>(0);
 
-export function onRightClick(event: MouseEvent, menu: HTMLElement | undefined, rowIndex: number, columnIndex: number) {
+export function onRightClick(
+	event: MouseEvent,
+	menu: HTMLElement | undefined,
+	rowIndex: number,
+	columnIndex: number,
+) {
 	event.preventDefault();
 	menu?.showPopover({source: event.currentTarget as HTMLElement});
 	column$.set(columnIndex);
@@ -321,7 +343,6 @@ export function onRightClick(event: MouseEvent, menu: HTMLElement | undefined, r
 	console.log("clickID", column$(), row$());
 	console.log("state", state$());
 }
-
 
 export function supprClick(id: number) {
 	const moves = moves$();

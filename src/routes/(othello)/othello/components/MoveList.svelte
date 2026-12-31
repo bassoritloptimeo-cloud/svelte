@@ -3,10 +3,10 @@
 	import MovesActions from "./MovesActions.svelte";
 
 	interface Props {
-		movesLettersSet: string[][];
+		movesLetterPairs: string[][];
 	}
 
-	const {movesLettersSet}: Props = $props();
+	const {movesLetterPairs}: Props = $props();
 	let menu: HTMLElement | undefined = $state(undefined);
 </script>
 
@@ -35,7 +35,7 @@
 						<button onclick={() => onMoveClick(-1)}>D4, E5</button>
 					</td>
 				</tr>
-				{#each movesLettersSet as [blackMove, whiteMove], i (i)}
+				{#each movesLetterPairs as [blackMove, whiteMove], i (i)}
 					<tr>
 						<td class="id">
 							<p>{i + 1}</p>

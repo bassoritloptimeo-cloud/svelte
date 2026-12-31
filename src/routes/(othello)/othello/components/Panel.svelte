@@ -6,7 +6,7 @@
 	import ProgressBar from "./ProgressBar.svelte";
 	import MoveList from "./MoveList.svelte";
 
-	const {trait, nbWhite, nbBlack, movesLettersSet} = $derived($state$);
+	const {trait, nbWhite, nbBlack, movesLetterPairs} = $derived($state$);
 	const somme = $derived(nbWhite + nbBlack);
 </script>
 
@@ -15,7 +15,7 @@
 	<TraitContainer {trait} />
 	<PlayerInfo {nbWhite} {nbBlack} {trait} />
 	<ProgressBar {nbWhite} {nbBlack} />
-	<MoveList {movesLettersSet} />
+	<MoveList {movesLetterPairs} />
 </div>
 
 <style>

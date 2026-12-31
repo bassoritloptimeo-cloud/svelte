@@ -1,9 +1,10 @@
 <script lang="ts">
 	import {column$, inMoveVariation$, moves$, onMoveClick, row$, state$, supprClick} from "../code";
-	const movesLettersSet = $derived($state$.movesLettersSet);
-	const target = $derived(movesLettersSet?.[$row$]?.[$column$] ?? "");
+	const movesLetterPairs = $derived($state$.movesLetterPairs);
+	const target = $derived(movesLetterPairs?.[$row$]?.[$column$] ?? "");
 	const id = $derived(2 * $row$ + $column$);
 
+	// svelte-ignore non_reactive_update
 	let menu: HTMLElement;
 
 	function onClick(isMove: boolean, id: number) {
@@ -22,19 +23,21 @@
 			onMoveClick(moves$().length - 1);
 		}
 	}
-
 </script>
 
-{#if movesLettersSet.length}
+{#if movesLetterPairs.length}
 	<div class="container" bind:this={menu}>
 		<div class="title-container">
 			<h1 class="title">{`${$row$ + 1}. ${target}`}</h1>
 		</div>
 		<div class="button-container">
-			<button onclick={() => onClick(true, id)}>Aller à
+			<button onclick={() => onClick(true, id)}
+				>Aller à
 				<span class="move">{`${$row$ + 1}. ${target}`}</span>
 			</button>
-			<button class="button-bottom" onclick={() => onClick(false, id)}>Supprimer à partir d'ici</button>
+			<button class="button-bottom" onclick={() => onClick(false, id)}
+				>Supprimer à partir d'ici</button
+			>
 		</div>
 	</div>
 {/if}
@@ -93,5 +96,4 @@
 	button:hover {
 		background-color: rgb(71, 67, 67);
 	}
-
 </style>
