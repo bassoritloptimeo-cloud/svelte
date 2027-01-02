@@ -1,12 +1,8 @@
-The plan looks perfect. Proceed with the implementation step by step. To optimize token usage, strictly follow these rules:
+The plan looks good. Proceed with implementation step by step.
 
-- Do not re-explain the plan or provide unnecessary commentary.
-- Go straight to writing the code or using the appropriate tools/commands.
-- If an existing file needs to be modified, do not rewrite the entire file: only output the modified lines or use Claude Code's patching tools.
-
-As you work maintain a running implementation-notes.md at the project root file that captures anything I should know about how the implementation diverges from or interprets the spec, including:
-
-- Design decisions: choices you made where the spec was ambiguous
-- Deviations: places where you intentionally departed from the spec, and why
-- Tradeoffs: alternatives you considered and why you picked what you did
-- Open questions: anything you'd want me to confirm or revise
+- Skip re-explaining the plan and keep commentary minimal. Go straight to the edits and commands.
+- Maintain a concise `implementation-notes.md` at the project root (only create/update it when relevant, or finalize it at the end to save tokens) covering:
+  - Design decisions (where the spec was ambiguous)
+  - Deviations from the plan and why
+  - Tradeoffs considered
+  - Open questions to confirm

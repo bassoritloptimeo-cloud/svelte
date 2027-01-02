@@ -26,6 +26,18 @@
 
 Verify with `npm run check` and `npm run lint` after changes.
 
+## Documentation
+
+Documentation in files is written for **human readability and understanding,
+not for AI**. Explain intent and _why_, not a restatement of the code. When a
+doc comment is genuinely useful, use TSDoc (`/** ... */`) for
+TypeScript/JavaScript and matching docblocks for PHP. Exported functions must
+also document their parameters and return value (`@param` / `@returns`),
+briefly describing each one's purpose. Skip filler. Keep
+comments simple and short — a sentence or two is usually enough. Drop block
+comments that only restate the code or repeat the file path — they age poorly
+and add noise.
+
 ## Layout
 
 Two independent games, each fully self-contained under a route group (groups only affect URLs):

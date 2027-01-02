@@ -18,6 +18,13 @@ export type MoveMemory = {
 // ------------------------------------------
 
 export const letters = ["A", "	B", "C", "D", "E", "F", "G", "H"];
+
+/**
+ * Creates an empty 8x8 board and populates it with initial pawns.
+ *
+ * Populates white pawns at the specified `white` positions and black pawns at the `black` positions.
+ * Returns the initialized board state.
+ */
 function createBoard({white, black}: {white: Cell[]; black: Cell[]}) {
 	const board: Board = [
 		[0, 0, 0, 0, 0, 0, 0, 0],
@@ -133,6 +140,17 @@ export const movesLetterPairs$ = computed(() => {
 	return array;
 });
 
+/**
+ * Current game state store.
+ *
+ * Tracks the complete game state including:
+ * - `trait`: The current player's orientation (-1 for black, 1 for white)
+ * - `nbWhite`: Number of white pawns on the board
+ * - `nbBlack`: Number of black pawns on the board
+ * - `movesLetterPairs`: Grouped move letters for side-by-side display
+ *
+ * Computed from `board$`, `trait$`, and `movesLetterPairs$` stores.
+ */
 export const state$ = computed(() => {
 	const board = board$();
 	const trait = trait$();
@@ -153,12 +171,23 @@ export const state$ = computed(() => {
 	return {trait, nbWhite, nbBlack, movesLetterPairs};
 });
 
+/**
+ * Computed store for playable cells.
+ * Returns [x, y] coordinates of empty cells where the current player can move.
+ */
 export const playableCells$ = computed(() => {
 	const board = board$();
 	const trait = trait$();
 	return playableCells(board, trait);
 });
 
+/**
+ * Computed store for playable cells as strings.
+ *
+ * Converts the coordinate arrays from `playableCells$` into string representations
+ * by joining each [x, y] pair into a single string and comma-separating them.
+ * Returns a comma-separated string of all playable cell coordinates.
+ */
 export const playableCellsStr$ = computed(() => {
 	const cellsStr = [];
 	for (const playableCell of playableCells$()) {
@@ -171,12 +200,22 @@ export const playableCellsStr$ = computed(() => {
 // API
 // ------------------------------------------
 
+/**
+ * Returns the cells that would be captured (reversed) when moving from initialCell in a given direction.
+ * Returns the coordinate array of captured cells or an empty array if no capture exists in this direction.
+ *
+ * @param board - The game board state
+ * @param trait - Current player's orientation (-1 or 1)
+ * @param initialCell - Starting position for the move as [x, y] coordinates
+ * @param direction - Direction to check as [dy, dx] (row change, column change)
+ * @returns Array of captured cell coordinates [y, x], or empty array if no capture is possible in this direction
+ */
 export function returnedPawns(
 	board: Board,
 	trait: number,
 	initialCell: Move,
 	direction: Direction,
-) {
+): Move[] {
 	const returnedCells: Move[] = [];
 	const opponent = trait * -1;
 	const [dy, dx] = direction;
@@ -192,6 +231,14 @@ export function returnedPawns(
 	return board[y]?.[x] === trait ? returnedCells : [];
 }
 
+/**
+ * Checks if a move is valid for the current player.
+ *
+ * @param board - The game board state
+ * @param trait - Current player's orientation (-1 or 1)
+ * @param move - Move as [x, y] coordinates
+ * @returns `true` if valid move, `false` otherwise
+ */
 export function canMove(board: Board, trait: number, move: Move): boolean {
 	if (!board[move[0]][move[1]]) {
 		for (const direction of directions) {
@@ -203,6 +250,11 @@ export function canMove(board: Board, trait: number, move: Move): boolean {
 	return false;
 }
 
+/**
+ * Returns the coordinate arrays of all cells where valid moves exist for the current player.
+ *
+ * A cell is playable if it's empty and moving to/from that cell allows capturing opponent pawns in any direction.
+ */
 export function playableCells(board: Board, trait: number) {
 	const returnedCells = [];
 	for (let i = 0; i < 8; i++) {
@@ -216,6 +268,12 @@ export function playableCells(board: Board, trait: number) {
 	return returnedCells;
 }
 
+/**
+ * Creates a new board with captured pawns added after a move.
+ *
+ * Reverses opponent pawns between the starting cell and any friendly piece in all valid directions,
+ * then returns the updated board state.
+ */
 export function reversedPanws(board: Board, trait: number, initialCell: Move): Board {
 	const reverseBoard: Board = structuredClone(board);
 	for (const direction of directions) {
@@ -228,6 +286,12 @@ export function reversedPanws(board: Board, trait: number, initialCell: Move): B
 	return reverseBoard;
 }
 
+/**
+ * Executes a move by placing a pawn at the specified position and capturing opponent pawns.
+ *
+ * Places a pawn of the given trait at the move position, then reverses any opponent pawns in all directions,
+ * replacing them with the current player's piece.
+ */
 export function playMove(board: Board, trait: number, move: Move) {
 	const newBoard = structuredClone(board);
 	newBoard[move[0]][move[1]] = trait;
@@ -241,6 +305,12 @@ export function playMove(board: Board, trait: number, move: Move) {
 	return newBoard;
 }
 
+/**
+ * Replays a sequence of moves up to the specified index.
+ *
+ * Advances the game state by applying moves from the moves history up to and including the given ID,
+ * alternating player turns after each move. Returns the updated board and current player trait.
+ */
 function playMoves(moves: MoveMemory[], board: Board, trait: number, id: number) {
 	for (let i = 0; i < moves.length && i <= id; i++) {
 		const move = moves[i];
@@ -259,6 +329,12 @@ function playMoves(moves: MoveMemory[], board: Board, trait: number, id: number)
 // Actions
 // ------------------------------------------
 
+/**
+ * Handles cell click events for making moves.
+ *
+ * Validates the clicked cell, executes the move if valid, updates the board state, switches turns,
+ * and manages move history tracking. Updates stores with the new game state.
+ */
 export function onCellClick(y: number, x: number) {
 	batch(() => {
 		board$.set(playMove(board$(), trait$(), [y, x]));
@@ -289,6 +365,12 @@ export function onCellClick(y: number, x: number) {
 	});
 }
 
+/**
+ * Loads a specific move from history for review or undo.
+ *
+ * Resets the game to initial state and replays moves up to the given ID to display a particular
+ * point in the game history. Updates the board and player turn accordingly.
+ */
 export function onMoveClick(id: number) {
 	console.warn("id", id);
 	batch(() => {
@@ -313,6 +395,12 @@ export function onMoveClick(id: number) {
 	});
 }
 
+/**
+ * Handles keyboard navigation for move history.
+ *
+ * Navigates through the game's move history using arrow keys: Up/Down access first/last moves,
+ * Left/Right advance through consecutive moves in the history queue.
+ */
 export function onKeyDown(event: KeyboardEvent) {
 	const key = event.key;
 	if (key === "ArrowUp") {
@@ -327,9 +415,26 @@ export function onKeyDown(event: KeyboardEvent) {
 	}
 }
 
+/**
+ * Writable store for the current column index.
+ *
+ * Tracks the last selected column from right-click interactions, used for context menu positioning.
+ */
 export const column$ = writable<number>(0);
+
+/**
+ * Writable store for the current row index.
+ *
+ * Tracks the last selected row from right-click interactions, used for context menu positioning.
+ */
 export const row$ = writable<number>(0);
 
+/**
+ * Handles right-click events for context menu.
+ *
+ * Displays a popover menu at the clicked position and updates the column/row stores with the
+ * selected coordinates for submenu operations. Logs current state for debugging.
+ */
 export function onRightClick(
 	event: MouseEvent,
 	menu: HTMLElement | undefined,
@@ -344,6 +449,12 @@ export function onRightClick(
 	console.log("state", state$());
 }
 
+/**
+ * Removes moves from the game history.
+ *
+ * Truncates the moves array to keep only moves up to and including the given ID, effectively
+ * undoing all subsequent moves in the game history.
+ */
 export function supprClick(id: number) {
 	const moves = moves$();
 	moves$.set(moves.slice(0, id + 1));
